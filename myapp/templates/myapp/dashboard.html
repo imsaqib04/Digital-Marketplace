@@ -1,0 +1,48 @@
+{% extends "myapp/base.html" %}
+{% block body %}
+<div class="container mx-auto p-4 md:p-8">
+    
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800">Seller Dashboard</h1>
+            <p class="text-gray-500">Manage your products and view your sales activity.</p>
+        </div>
+        <a href="{% url 'create_product' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow transition-transform duration-150 hover:scale-105">
+            + Add New Product
+        </a>
+    </div>
+
+    <div>
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Your Listed Products</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for product in products %}
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                {% if product.file %}
+                    <img src="{{ product.file.url }}" alt="{{ product.name }}" class="w-full h-48 object-cover">
+                {% else %}
+                    <img src="https://placehold.co/600x400/EEE/31343C?text=No+Image" alt="{{ product.name }}" class="w-full h-48 object-cover">
+                {% endif %}
+                <div class="p-5">
+                    <h3 class="font-bold text-lg mb-2 truncate">{{ product.name }}</h3>
+                    <p class="text-gray-600 text-sm mb-3 h-10 overflow-hidden">{{ product.description }}</p>
+                    <div class="text-green-700 font-bold text-xl mb-4">
+                        ₹{{ product.price }}
+                    </div>
+                    <div class="flex justify-between items-center border-t pt-4 mt-4">
+                        <a class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium" href="{% url 'edit_product' product.id %}">Edit</a>
+                        <a class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium" href="{% url 'delete_product' product.id %}">Delete</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full text-center py-10 bg-white rounded-lg shadow-md">
+                <p class="text-gray-500">You haven't added any products yet.</p>
+                <a href="{% url 'create_product' %}" class="mt-4 inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg">
+                    Create Your First Product
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

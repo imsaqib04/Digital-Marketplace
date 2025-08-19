@@ -1,0 +1,19 @@
+{% extends "myapp/base.html" %}
+{% block body %}
+
+<div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Edit: {{ product.name }}</h1>
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="flex items-center justify-center pt-6">
+            <button class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline transform transition-transform duration-150 hover:scale-105" type="submit">
+                Update Product
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

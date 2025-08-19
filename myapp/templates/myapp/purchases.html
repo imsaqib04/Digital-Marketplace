@@ -1,0 +1,29 @@
+{% extends 'myapp/base.html' %} 
+{% block body %}
+<div class="container mx-auto p-4 md:p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">My Purchase History</h1>
+
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div class="hidden md:flex bg-gray-100 p-4 font-bold text-gray-600">
+            <div class="w-2/5">Product Name</div>
+            <div class="w-1/5 text-center">Amount Paid</div>
+            <div class="w-1/5 text-center">Order Date</div>
+            <div class="w-1/5 text-center">Actions</div>
+        </div>
+        
+        {% for order in orders %}  
+        <div class="flex flex-col md:flex-row items-start md:items-center p-4 border-b hover:bg-gray-50">
+            <div class="w-full md:w-2/5 font-medium text-gray-800 mb-2 md:mb-0">{{ order.product.name }}</div>
+            <div class="w-full md:w-1/5 text-left md:text-center text-green-600 font-semibold mb-2 md:mb-0">₹{{ order.amount }}</div>
+            <div class="w-full md:w-1/5 text-left md:text-center text-gray-500 mb-2 md:mb-0">{{ order.order_date|date:"F j, Y" }}</div>
+            <div class="w-full md:w-1/5 text-left md:text-center">
+                <a class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium mr-2" href="{{ order.product.file.url }}" download>Download File</a>
+                <a class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium" href="{% url 'download_invoice' order.order_id %}">Invoice</a>
+            </div>
+        </div> 
+        {% empty %}
+        <p class="text-gray-500 p-6 text-center">You have not made any purchases yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

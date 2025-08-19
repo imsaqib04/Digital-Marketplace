@@ -1,0 +1,107 @@
+{% extends 'myapp/base.html' %} 
+{% block body %}
+<div class="container mx-auto p-4 md:p-8">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">Sales Statistics</h1>
+        <a class="bg-indigo-600 text-white px-4 py-2 rounded-lg" href="{% url 'dashboard' %}">Back to Dashboard</a>
+    </div>
+
+    <div class="bg-white shadow-lg rounded-lg p-6 mb-8">
+        <div class="text-5xl font-bold text-gray-800">₹{{ total_sales|floatformat:2 }}</div>
+        <div class="mt-2 text-gray-500">Your Lifetime Revenue</div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white shadow-lg rounded-lg p-6">
+            <div class="text-4xl font-bold text-gray-800">₹{{ yearly_sales|floatformat:2 }}</div>
+            <div class="text-gray-500">Last 365 days</div>
+        </div>
+        <div class="bg-white shadow-lg rounded-lg p-6">
+            <div class="text-4xl font-bold text-gray-800">₹{{ monthly_sales|floatformat:2 }}</div>
+            <div class="text-gray-500">Last 30 days</div>
+        </div>
+        <div class="bg-white shadow-lg rounded-lg p-6">
+            <div class="text-4xl font-bold text-gray-800">₹{{ weekly_sales|floatformat:2 }}</div>
+            <div class="text-gray-500">Last 7 days</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white shadow-lg rounded-lg p-6">
+            <h2 class="font-bold text-xl mb-4">30-Day Sales Trend</h2>
+            <canvas id="dailySalesChart"></canvas>
+        </div>
+        <div class="bg-white shadow-lg rounded-lg p-6">
+            <h2 class="font-bold text-xl mb-4">Sales by Product</h2>
+            <canvas id="productSalesChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Data from Django templates
+    const dailySalesData = {{ daily_sales_sums|safe }};
+    const productSalesData = {{ product_sales_sums|safe }};
+
+    // Prepare data for Daily Sales Chart
+    const dailyLabels = dailySalesData.map(item => new Date(item.order_date__date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+    const dailyValues = dailySalesData.map(item => item.sum);
+
+    // Prepare data for Product Sales Chart
+    const productLabels = productSalesData.map(item => item.product__name);
+    const productValues = productSalesData.map(item => item.sum);
+
+    // Daily Sales Line Chart
+    const dailyCtx = document.getElementById('dailySalesChart');
+    if (dailyCtx) {
+        new Chart(dailyCtx, {
+            type: 'line',
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: 'Daily Sales (INR)',
+                    data: dailyValues,
+                    borderColor: 'rgb(79, 70, 229)',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    fill: true,
+                    tension: 0.1
+                }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    // Product Sales Bar Chart
+    const productCtx = document.getElementById('productSalesChart');
+    if (productCtx) {
+        new Chart(productCtx, {
+            type: 'bar',
+            data: {
+                labels: productLabels,
+                datasets: [{
+                    label: 'Total Revenue per Product (INR)',
+                    data: productValues,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.5)',
+                        'rgba(54, 162, 235, 0.5)',
+                        'rgba(255, 206, 86, 0.5)',
+                        'rgba(75, 192, 192, 0.5)',
+                        'rgba(153, 102, 255, 0.5)',
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: { indexAxis: 'y', scales: { x: { beginAtZero: true } } }
+        });
+    }
+});
+</script>
+{% endblock %}
